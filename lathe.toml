@@ -1,43 +1,42 @@
-# Stage 1: Built-in security scanner
-[steps.security]
-runner = "scan"
-commands = ["gitleaks detect --no-git --report-format sarif --report-path gitleaks.sarif || true"]
+name = "Warm Container Sleep Control"
 
-# Stage 1 (parallel): Custom Node image
-[steps.frontend]
-image = "node:22-bookworm-slim"
-cache = "fresh"
-commands = ["cat /etc/os-release"]
+# By default, Lathe destroys every runner container immediately when a step
+# finishes (fresh ephemeral environment, $0 idle RAM/disk billing).
+#
+# Set `sleep_after` only when you intentionally want a sticky runner container
+# to stay warm between builds (e.g. to preserve in-container compiler/image
+# caches for rapid consecutive pushes).
+sleep_after = "3m"
 
-# Stage 2: Custom Go Alpine image after Stage 1 completes
-[steps.build]
-image = "golang"
-tag = "1.24-alpine"
-cache = "fresh"
-depends_on = ["security", "frontend"]
-commands = ["cat /etc/os-release"]
+# Inherits pipeline-level `sleep_after = "3m"` and uses `cache = "sticky"` so
+# consecutive runs reuse the same warm container for up to 3 minutes.
+[steps.lint]
+label = "1. Lint & Vet (3m warm)"
+runner = "go"
+cache = "sticky"
+commands = [
+  "go vet ./...",
+]
 
-# Stage 3: Lightweight Alpine container
+# Overrides `sleep_after` to keep this heavier test container warm for 10m.
+[steps.test]
+label = "2. Unit Tests (10m warm)"
+runner = "go"
+cache = "sticky"
+sleep_after = "10m"
+depends_on = ["lint"]
+commands = [
+  "go test -v ./...",
+]
+
+# Explicitly opts out of sleeping (`sleep_after = "0s"`) so this step always
+# gets a fresh ephemeral environment and shuts down immediately on completion.
 [steps.package]
+label = "3. Release Package (ephemeral)"
 image = "alpine:3.21"
-cache = "fresh"
-depends_on = ["build"]
-commands = ["cat /etc/os-release && sleep 10"]
-
-[steps.package2]
-image = "alpine:3.21"
-cache = "fresh"
-depends_on = ["build"]
-commands = ["cat /etc/os-release && sleep 10"]
-
-[steps.package3]
-image = "alpine:3.21"
-cache = "fresh"
-depends_on = ["build"]
-commands = ["cat /etc/os-release && sleep 10"]
-
-[steps.package4]
-image = "alpine:3.21"
-cache = "fresh"
-depends_on = ["build"]
-commands = ["cat /etc/os-release && sleep 10"]
+sleep_after = "0s"
+depends_on = ["test"]
+script = '''
+set -euo pipefail
+echo "Packaging build for ${LATHE_COMMIT_SHA}"
+'''
