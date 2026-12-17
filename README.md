@@ -1,5 +1,5 @@
 # example-lathe-pipelines
-111
+111 validate sticky fails a build as we removed that feature
 2
 3
 4
