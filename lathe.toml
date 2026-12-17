@@ -1,0 +1,22 @@
+# Stage 1: Built-in security scanner
+[steps.security]
+runner = "scan"
+commands = ["gitleaks detect --no-git --report-format sarif --report-path gitleaks.sarif || true"]
+
+# Stage 1 (parallel): Custom Node image
+[steps.frontend]
+image = "node:22-bookworm-slim"
+commands = ["cat /etc/os-release"]
+
+# Stage 2: Custom Go Alpine image after Stage 1 completes
+[steps.build]
+image = "golang"
+tag = "1.24-alpine"
+depends_on = ["security", "frontend"]
+commands = ["cat /etc/os-release"]
+
+# Stage 3: Lightweight Alpine container
+[steps.package]
+image = "alpine:3.21"
+depends_on = ["build"]
+commands = ["cat /etc/os-release"]
