@@ -6,14 +6,13 @@ name = "Warm Container Sleep Control"
 # Set `sleep_after` only when you intentionally want a sticky runner container
 # to stay warm between builds (e.g. to preserve in-container compiler/image
 # caches for rapid consecutive pushes).
-sleep_after = "3m"
+sleep_after = "0s"
 
 # Inherits pipeline-level `sleep_after = "3m"` and uses `cache = "sticky"` so
 # consecutive runs reuse the same warm container for up to 3 minutes.
 [steps.lint]
 label = "1. Lint & Vet (3m warm)"
 runner = "go"
-cache = "sticky"
 commands = [
   "cat /etc/os-release && sleep 20",
 ]
@@ -22,8 +21,7 @@ commands = [
 [steps.test]
 label = "2. Unit Tests (10m warm)"
 runner = "go"
-cache = "sticky"
-sleep_after = "10m"
+sleep_after = "0s"
 depends_on = ["lint"]
 commands = [
   "cat /etc/os-release",
