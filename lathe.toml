@@ -10,7 +10,7 @@ name = "Warm Container Sleep Control"
 # Inherits pipeline-level `sleep_after = "3m"` and uses `cache = "sticky"` so
 # consecutive runs reuse the same warm container for up to 3 minutes.
 [steps.lint]
-label = "1. Lint & Vet (3m warm)"
+label = "1. Lint & Vet (Ephemreal)"
 runner = "go"
 commands = [
   "cat /etc/os-release && sleep 20",
@@ -18,7 +18,7 @@ commands = [
 
 # Overrides `sleep_after` to keep this heavier test container warm for 10m.
 [steps.test]
-label = "2. Unit Tests (10m warm)"
+label = "2. Unit Tests (Ephemreal)"
 runner = "go"
 depends_on = ["lint"]
 commands = [
@@ -28,7 +28,7 @@ commands = [
 # Explicitly opts out of sleeping (`sleep_after = "0s"`) so this step always
 # gets a fresh ephemeral environment and shuts down immediately on completion.
 [steps.package]
-label = "3. Release Package (ephemeral)"
+label = "3. Release Package (Ephemreal)"
 image = "alpine:3.21"
 depends_on = ["test"]
 script = '''
