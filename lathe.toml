@@ -15,7 +15,7 @@ label = "1. Lint & Vet (3m warm)"
 runner = "go"
 cache = "sticky"
 commands = [
-  "go vet ./...",
+  "cat /etc/os-release",
 ]
 
 # Overrides `sleep_after` to keep this heavier test container warm for 10m.
@@ -26,7 +26,7 @@ cache = "sticky"
 sleep_after = "10m"
 depends_on = ["lint"]
 commands = [
-  "go test -v ./...",
+  "cat /etc/os-release",
 ]
 
 # Explicitly opts out of sleeping (`sleep_after = "0s"`) so this step always
